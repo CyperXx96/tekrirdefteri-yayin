@@ -1,0 +1,41 @@
+name: instagram-yayin
+
+on:
+  schedule:
+    # Sali, Persembe, Pazar. Saatler UTC; Turkiye UTC+3 -> 13:07, yedek denemeler 13:37 ve 14:37
+    - cron: "7 10 * * 0,2,4"
+    - cron: "37 10 * * 0,2,4"
+    - cron: "37 11 * * 0,2,4"
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: "kontrol / prova yayin yapmaz"
+        type: choice
+        options: [kontrol, prova, yayinla]
+        default: kontrol
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-yayin
+  cancel-in-progress: false
+
+jobs:
+  yayin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Git kimligi
+        run: |
+          git config user.name "yayin-botu"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Calistir
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          YAYIN_ACIK: ${{ vars.YAYIN_ACIK }}
+          ANAHTAR_TARIHI: ${{ vars.ANAHTAR_TARIHI }}
+          PAGES_KOK: https://cyperxx96.github.io/${{ github.event.repository.name }}
+          MOD: ${{ inputs.mod || 'yayinla' }}
+        run: python3 yayinla.py "$MOD"
